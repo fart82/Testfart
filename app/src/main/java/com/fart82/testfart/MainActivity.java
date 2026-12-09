@@ -47,24 +47,23 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                cleanUpAndZoomSdr();
-                view.postDelayed(() -> cleanUpAndZoomSdr(), 800);
-                view.postDelayed(() -> applyFrequency(currentFreqKhz, true), 1200);
+                cleanUpSdrPage();
+                view.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        cleanUpSdrPage();
+                    }
+                }, 800);
             }
         });
 
         Button btnReload = findViewById(R.id.btnReload);
-        btnReload.setOnClickListener(v -> webSdr.loadUrl(SDR_URL));
-
-        Button btnMinus10 = findViewById(R.id.btnMinus10);
-        Button btnMinus1 = findViewById(R.id.btnMinus1);
-        Button btnPlus1 = findViewById(R.id.btnPlus1);
-        Button btnPlus10 = findViewById(R.id.btnPlus10);
-
-        if (btnMinus10 != null) btnMinus10.setOnClickListener(v -> stepFrequency(-10.0));
-        if (btnMinus1 != null) btnMinus1.setOnClickListener(v -> stepFrequency(-1.0));
-        if (btnPlus1 != null) btnPlus1.setOnClickListener(v -> stepFrequency(1.0));
-        if (btnPlus10 != null) btnPlus10.setOnClickListener(v -> stepFrequency(10.0));
+        btnReload.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                webSdr.loadUrl(SDR_URL);
+            }
+        });
 
         seekFreq.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -83,7 +82,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
-                applyFrequency(currentFreqKhz, false);
+                applyFrequency(currentFreqKhz);
             }
         });
 
@@ -92,44 +91,49 @@ public class MainActivity extends AppCompatActivity {
         Button btnModeLsb = findViewById(R.id.btnModeLsb);
         Button btnModeAm = findViewById(R.id.btnModeAm);
 
-        btnModeFm.setOnClickListener(v -> selectMode("FM"));
-        btnModeUsb.setOnClickListener(v -> selectMode("USB"));
-        btnModeLsb.setOnClickListener(v -> selectMode("LSB"));
-        btnModeAm.setOnClickListener(v -> selectMode("AM"));
+        btnModeFm.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                selectMode("FM");
+            }
+        });
+        btnModeUsb.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                selectMode("USB");
+            }
+        });
+        btnModeLsb.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                selectMode("LSB");
+            }
+        });
+        btnModeAm.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                selectMode("AM");
+            }
+        });
 
         updateFreqLabel(currentFreqKhz);
         webSdr.loadUrl(SDR_URL);
     }
 
-    private void stepFrequency(double deltaKhz) {
-        double nextFreq = Math.round((currentFreqKhz + deltaKhz) * 10.0) / 10.0;
-        applyFrequency(nextFreq, true);
-    }
-
-    private void applyFrequency(double freqKhz, boolean syncSlider) {
+    private void applyFrequency(double freqKhz) {
         currentFreqKhz = freqKhz;
         updateFreqLabel(freqKhz);
 
-        if (syncSlider) {
-            double ratio = (freqKhz - BASE_FREQ_KHZ) / (SPAN_KHZ / 2.0);
-            int progress = (int) Math.max(0, Math.min(1000, Math.round(500 + ratio * 500)));
-            seekFreq.setProgress(progress);
-        }
-
         String js = "(function(){" +
-                "var inputs = document.getElementsByTagName('input');" +
-                "for (var i = 0; i < inputs.length; i++) {" +
-                "  if (inputs[i].type === 'text' || inputs[i].type === 'number') {" +
-                "    var val = parseFloat(inputs[i].value);" +
-                "    if (!isNaN(val) && val > 100000 && val < 200000) {" +
-                "      inputs[i].value = '" + freqKhz + "';" +
-                "      inputs[i].dispatchEvent(new Event('change', {bubbles: true}));" +
-                "      inputs[i].dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', keyCode:13, bubbles:true}));" +
-                "      break;" +
-                "    }" +
-                "  }" +
-                "}" +
-                "})();";
+                "var inputs=document.getElementsByTagName('input');" +
+                "for(var i=0;i<inputs.length;i++){" +
+                "if(inputs[i].type==='text'||inputs[i].type==='number'){" +
+                "var val=parseFloat(inputs[i].value);" +
+                "if(!isNaN(val)&&val>100000&&val<200000){" +
+                "inputs[i].value='" + freqKhz + "';" +
+                "inputs[i].dispatchEvent(new Event('change',{bubbles:true}));" +
+                "break;" +
+                "}}}})();";
         webSdr.evaluateJavascript(js, null);
     }
 
@@ -139,58 +143,25 @@ public class MainActivity extends AppCompatActivity {
 
     private void selectMode(String modeName) {
         String js = "(function(){" +
-                "var els = document.querySelectorAll('button, input[type=button], input[type=submit], a, span, td');" +
-                "for (var i = 0; i < els.length; i++) {" +
-                "  var txt = (els[i].innerText || els[i].value || '').trim().toUpperCase();" +
-                "  if (txt === '" + modeName + "' && els[i].children.length === 0) {" +
-                "    els[i].click();" +
-                "    break;" +
-                "  }" +
-                "}" +
-                "})();";
+                "var els=document.querySelectorAll('button,input,a,span,td');" +
+                "for(var i=0;i<els.length;i++){" +
+                "var txt=(els[i].innerText||els[i].value||'').trim().toUpperCase();" +
+                "if(txt==='" + modeName + "'&&els[i].children.length===0){" +
+                "els[i].click();" +
+                "break;" +
+                "}}}})();";
         webSdr.evaluateJavascript(js, null);
     }
 
-    private void cleanUpAndZoomSdr() {
+    private void cleanUpSdrPage() {
         String js = "(function(){" +
-                "document.body.style.backgroundColor = '#070B0E';" +
-                "document.body.style.color = '#8B949E';" +
-                "document.body.style.margin = '0';" +
-                "document.body.style.padding = '0';" +
-                "var imgs = document.getElementsByTagName('img');" +
-                "for (var i = 0; i < imgs.length; i++) { imgs[i].style.display = 'none'; }" +
-                "var links = document.getElementsByTagName('a');" +
-                "for (var k = 0; k < links.length; k++) { links[k].style.display = 'none'; }" +
-                "var all = document.querySelectorAll('p, hr, center, h1, h2, h3, table, tr, td, div');" +
-                "for (var m = 0; m < all.length; m++) {" +
-                "  var el = all[m];" +
-                "  var hasCanvas = el.querySelector('canvas') !== null;" +
-                "  var isCanvas = el.tagName === 'CANVAS';" +
-                "  var txt = (el.innerText || '').toLowerCase();" +
-                "  var isControlBlock = txt.indexOf('frequency:') !== -1 || txt.indexOf('bandwidth:') !== -1 || txt.indexOf('waterfall view:') !== -1 || txt.indexOf('copyright') !== -1 || txt.indexOf('statistics') !== -1 || txt.indexOf('users simultaneously') !== -1 || txt.indexOf('please log in') !== -1 || txt.indexOf('chrome audio start') !== -1;" +
-                "  if (!hasCanvas && !isCanvas && (isControlBlock || (el.tagName === 'P' || el.tagName === 'HR' || el.tagName === 'CENTER'))) {" +
-                "    el.style.display = 'none';" +
-                "  }" +
-                "}" +
-                "var zoomBtns = document.querySelectorAll('button, input[type=button], a, span');" +
-                "for (var j = 0; j < zoomBtns.length; j++) {" +
-                "  var t = (zoomBtns[j].innerText || zoomBtns[j].value || '').trim().toLowerCase();" +
-                "  if (t === 'zoom in' && zoomBtns[j].children.length === 0) {" +
-                "    zoomBtns[j].click();" +
-                "    zoomBtns[j].click();" +
-                "    break;" +
-                "  }" +
-                "}" +
+                "document.body.style.backgroundColor='#070B0E';" +
+                "document.body.style.color='#8B949E';" +
+                "var imgs=document.getElementsByTagName('img');" +
+                "for(var i=0;i<imgs.length;i++){imgs[i].style.display='none';}" +
+                "var links=document.getElementsByTagName('a');" +
+                "for(var k=0;k<links.length;k++){links[k].style.display='none';}" +
                 "})();";
         webSdr.evaluateJavascript(js, null);
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webSdr != null && webSdr.canGoBack()) {
-            webSdr.goBack();
-        } else {
-            super.onBackPressed();
-        }
     }
 }
