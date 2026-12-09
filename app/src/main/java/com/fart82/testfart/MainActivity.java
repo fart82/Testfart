@@ -49,11 +49,22 @@ public class MainActivity extends AppCompatActivity {
                 super.onPageFinished(view, url);
                 cleanUpAndZoomSdr();
                 view.postDelayed(() -> cleanUpAndZoomSdr(), 800);
+                view.postDelayed(() -> applyFrequency(currentFreqKhz, true), 1200);
             }
         });
 
         Button btnReload = findViewById(R.id.btnReload);
         btnReload.setOnClickListener(v -> webSdr.loadUrl(SDR_URL));
+
+        Button btnMinus10 = findViewById(R.id.btnMinus10);
+        Button btnMinus1 = findViewById(R.id.btnMinus1);
+        Button btnPlus1 = findViewById(R.id.btnPlus1);
+        Button btnPlus10 = findViewById(R.id.btnPlus10);
+
+        if (btnMinus10 != null) btnMinus10.setOnClickListener(v -> stepFrequency(-10.0));
+        if (btnMinus1 != null) btnMinus1.setOnClickListener(v -> stepFrequency(-1.0));
+        if (btnPlus1 != null) btnPlus1.setOnClickListener(v -> stepFrequency(1.0));
+        if (btnPlus10 != null) btnPlus10.setOnClickListener(v -> stepFrequency(10.0));
 
         seekFreq.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -61,7 +72,8 @@ public class MainActivity extends AppCompatActivity {
                 if (fromUser) {
                     double offset = ((progress - 500) / 500.0) * (SPAN_KHZ / 2.0);
                     double targetFreq = Math.round((BASE_FREQ_KHZ + offset) * 10.0) / 10.0;
-                    applyFrequency(targetFreq, false);
+                    currentFreqKhz = targetFreq;
+                    updateFreqLabel(targetFreq);
                 }
             }
 
@@ -71,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
-                applyFrequency(currentFreqKhz, true);
+                applyFrequency(currentFreqKhz, false);
             }
         });
 
@@ -87,6 +99,11 @@ public class MainActivity extends AppCompatActivity {
 
         updateFreqLabel(currentFreqKhz);
         webSdr.loadUrl(SDR_URL);
+    }
+
+    private void stepFrequency(double deltaKhz) {
+        double nextFreq = Math.round((currentFreqKhz + deltaKhz) * 10.0) / 10.0;
+        applyFrequency(nextFreq, true);
     }
 
     private void applyFrequency(double freqKhz, boolean syncSlider) {
