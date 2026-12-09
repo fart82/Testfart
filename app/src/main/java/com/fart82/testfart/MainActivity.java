@@ -1,6 +1,7 @@
 package com.fart82.testfart;
 
 import android.annotation.SuppressLint;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebChromeClient;
@@ -22,6 +23,10 @@ public class MainActivity extends AppCompatActivity {
     private WebView webSdr;
     private TextView tvFreqDisplay;
     private SeekBar seekFreq;
+    private Button btnModeFm;
+    private Button btnModeUsb;
+    private Button btnModeLsb;
+    private Button btnModeAm;
     private double currentFreqKhz = BASE_FREQ_KHZ;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -116,10 +121,10 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        Button btnModeFm = findViewById(R.id.btnModeFm);
-        Button btnModeUsb = findViewById(R.id.btnModeUsb);
-        Button btnModeLsb = findViewById(R.id.btnModeLsb);
-        Button btnModeAm = findViewById(R.id.btnModeAm);
+        btnModeFm = findViewById(R.id.btnModeFm);
+        btnModeUsb = findViewById(R.id.btnModeUsb);
+        btnModeLsb = findViewById(R.id.btnModeLsb);
+        btnModeAm = findViewById(R.id.btnModeAm);
 
         btnModeFm.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -146,6 +151,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        highlightModeButton("FM");
         updateFreqLabel(currentFreqKhz);
         webSdr.loadUrl(SDR_URL);
     }
@@ -177,18 +183,62 @@ public class MainActivity extends AppCompatActivity {
         tvFreqDisplay.setText(String.format("%.1f kHz", freqKhz));
     }
 
+    private void highlightModeButton(String activeMode) {
+        int normalBg = Color.parseColor("#111C24");
+        int activeBg = Color.parseColor("#1F6FEB");
+        int normalText = Color.parseColor("#58A6FF");
+        int activeText = Color.parseColor("#FFFFFF");
+
+        if (btnModeFm != null) {
+            boolean sel = "FM".equals(activeMode);
+            btnModeFm.setBackgroundColor(sel ? activeBg : normalBg);
+            btnModeFm.setTextColor(sel ? activeText : normalText);
+        }
+        if (btnModeUsb != null) {
+            boolean sel = "USB".equals(activeMode);
+            btnModeUsb.setBackgroundColor(sel ? activeBg : normalBg);
+            btnModeUsb.setTextColor(sel ? activeText : normalText);
+        }
+        if (btnModeLsb != null) {
+            boolean sel = "LSB".equals(activeMode);
+            btnModeLsb.setBackgroundColor(sel ? activeBg : normalBg);
+            btnModeLsb.setTextColor(sel ? activeText : normalText);
+        }
+        if (btnModeAm != null) {
+            boolean sel = "AM".equals(activeMode);
+            btnModeAm.setBackgroundColor(sel ? activeBg : normalBg);
+            btnModeAm.setTextColor(sel ? activeText : normalText);
+        }
+    }
+
     private void selectMode(String modeName) {
+        highlightModeButton(modeName);
+
         String js = "(function(){" +
-                "var els=document.querySelectorAll('button,input,a,span,td,div');" +
+                "var target='" + modeName + "';" +
+                "var els=document.querySelectorAll('input[type=button],input[type=submit],button,a,span,td');" +
                 "for(var i=0;i<els.length;i++){" +
                 "var el=els[i];" +
-                "var txt=(el.innerText||el.value||'').trim().toUpperCase();" +
-                "if(txt==='" + modeName + "'&&txt.length<=6){" +
-                "el.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));" +
-                "el.click();" +
-                "el.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));" +
-                "break;" +
-                "}}}})();";
+                "var raw=(el.tagName==='INPUT')?(el.value||''):(el.innerText||'');" +
+                "var txt=raw.trim().toUpperCase();" +
+                "if(txt===target){" +
+                "try{el.focus();}catch(e){}" +
+                "try{el.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));}catch(e){}" +
+                "try{el.click();}catch(e){}" +
+                "try{el.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,cancelable:true}));}catch(e){}" +
+                "try{el.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}" +
+                "if(typeof el.onclick==='function'){try{el.onclick();}catch(e){}}" +
+                "}" +
+                "}" +
+                "var lower=target.toLowerCase();" +
+                "var fns=['setmode','domode','set_mode','changemode','mode'];" +
+                "for(var k=0;k<fns.length;k++){" +
+                "if(typeof window[fns[k]]==='function'){" +
+                "try{window[fns[k]](lower);}catch(e){}" +
+                "try{window[fns[k]](target);}catch(e){}" +
+                "}" +
+                "}" +
+                "})();";
         webSdr.evaluateJavascript(js, null);
     }
 
