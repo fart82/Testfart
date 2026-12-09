@@ -3,12 +3,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#121212">
+    android:background="#0E1116">
 
+    <!-- Быстрые частоты и перезагрузка -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#1E1E1E"
+        android:background="#161B22"
         android:padding="6dp"
         android:scrollbars="none">
 
@@ -20,15 +21,15 @@
             <Button
                 android:id="@+id/btnReload"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="38dp"
                 android:layout_marginEnd="6dp"
-                android:text="SDR"
+                android:text="Обновить"
                 android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnFreq145500"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="38dp"
                 android:layout_marginEnd="6dp"
                 android:text="145.500"
                 android:textSize="12sp" />
@@ -36,7 +37,7 @@
             <Button
                 android:id="@+id/btnFreq145200"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="38dp"
                 android:layout_marginEnd="6dp"
                 android:text="145.200"
                 android:textSize="12sp" />
@@ -44,17 +45,89 @@
             <Button
                 android:id="@+id/btnFreq144800"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="38dp"
                 android:text="144.800"
                 android:textSize="12sp" />
         </LinearLayout>
     </HorizontalScrollView>
 
+    <!-- Сам SDR-приёмник и водопад -->
     <WebView
         android:id="@+id/webSdr"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-</LinearLayout>
+    <!-- Нижняя радиопанель: табло, "крутилка" и моды -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#161B22"
+        android:padding="10dp">
 
+        <TextView
+            android:id="@+id/tvFreqDisplay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="145500.0 kHz"
+            android:textColor="#58A6FF"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <!-- Плавная перестройка: тянем влево/вправо как валкодер -->
+        <SeekBar
+            android:id="@+id/seekFreq"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="8dp"
+            android:max="1000"
+            android:progress="500" />
+
+        <!-- Кнопки модуляции -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <Button
+                android:id="@+id/btnModeFm"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="FM"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnModeUsb"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="USB"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnModeLsb"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="LSB"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnModeAm"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="AM"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>
