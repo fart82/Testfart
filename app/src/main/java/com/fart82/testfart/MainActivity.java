@@ -2,6 +2,7 @@ package com.fart82.testfart;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.view.View;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -58,12 +59,41 @@ public class MainActivity extends AppCompatActivity {
         });
 
         Button btnReload = findViewById(R.id.btnReload);
-        btnReload.setOnClickListener(new android.view.View.OnClickListener() {
+        btnReload.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(android.view.View v) {
+            public void onClick(View v) {
                 webSdr.loadUrl(SDR_URL);
             }
         });
+
+        Button btnFreqCall = findViewById(R.id.btnFreqCall);
+        Button btnFreqRptr = findViewById(R.id.btnFreqRptr);
+        Button btnFreqIn = findViewById(R.id.btnFreqIn);
+
+        if (btnFreqCall != null) {
+            btnFreqCall.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    applyFrequency(145500.0);
+                }
+            });
+        }
+        if (btnFreqRptr != null) {
+            btnFreqRptr.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    applyFrequency(145750.0);
+                }
+            });
+        }
+        if (btnFreqIn != null) {
+            btnFreqIn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    applyFrequency(145100.0);
+                }
+            });
+        }
 
         seekFreq.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
@@ -91,27 +121,27 @@ public class MainActivity extends AppCompatActivity {
         Button btnModeLsb = findViewById(R.id.btnModeLsb);
         Button btnModeAm = findViewById(R.id.btnModeAm);
 
-        btnModeFm.setOnClickListener(new android.view.View.OnClickListener() {
+        btnModeFm.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(android.view.View v) {
+            public void onClick(View v) {
                 selectMode("FM");
             }
         });
-        btnModeUsb.setOnClickListener(new android.view.View.OnClickListener() {
+        btnModeUsb.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(android.view.View v) {
+            public void onClick(View v) {
                 selectMode("USB");
             }
         });
-        btnModeLsb.setOnClickListener(new android.view.View.OnClickListener() {
+        btnModeLsb.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(android.view.View v) {
+            public void onClick(View v) {
                 selectMode("LSB");
             }
         });
-        btnModeAm.setOnClickListener(new android.view.View.OnClickListener() {
+        btnModeAm.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(android.view.View v) {
+            public void onClick(View v) {
                 selectMode("AM");
             }
         });
@@ -124,6 +154,10 @@ public class MainActivity extends AppCompatActivity {
         currentFreqKhz = freqKhz;
         updateFreqLabel(freqKhz);
 
+        double ratio = (freqKhz - BASE_FREQ_KHZ) / (SPAN_KHZ / 2.0);
+        int progress = (int) Math.max(0, Math.min(1000, Math.round(500 + ratio * 500)));
+        seekFreq.setProgress(progress);
+
         String js = "(function(){" +
                 "var inputs=document.getElementsByTagName('input');" +
                 "for(var i=0;i<inputs.length;i++){" +
@@ -132,6 +166,8 @@ public class MainActivity extends AppCompatActivity {
                 "if(!isNaN(val)&&val>100000&&val<200000){" +
                 "inputs[i].value='" + freqKhz + "';" +
                 "inputs[i].dispatchEvent(new Event('change',{bubbles:true}));" +
+                "inputs[i].dispatchEvent(new Event('input',{bubbles:true}));" +
+                "inputs[i].dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,bubbles:true}));" +
                 "break;" +
                 "}}}})();";
         webSdr.evaluateJavascript(js, null);
@@ -143,11 +179,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void selectMode(String modeName) {
         String js = "(function(){" +
-                "var els=document.querySelectorAll('button,input,a,span,td');" +
+                "var els=document.querySelectorAll('button,input,a,span,td,div');" +
                 "for(var i=0;i<els.length;i++){" +
-                "var txt=(els[i].innerText||els[i].value||'').trim().toUpperCase();" +
-                "if(txt==='" + modeName + "'&&els[i].children.length===0){" +
-                "els[i].click();" +
+                "var el=els[i];" +
+                "var txt=(el.innerText||el.value||'').trim().toUpperCase();" +
+                "if(txt==='" + modeName + "'&&txt.length<=6){" +
+                "el.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));" +
+                "el.click();" +
+                "el.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));" +
                 "break;" +
                 "}}}})();";
         webSdr.evaluateJavascript(js, null);
@@ -157,8 +196,6 @@ public class MainActivity extends AppCompatActivity {
         String js = "(function(){" +
                 "document.body.style.backgroundColor='#070B0E';" +
                 "document.body.style.color='#8B949E';" +
-                "document.body.style.margin='0';" +
-                "document.body.style.padding='0';" +
                 "var imgs=document.getElementsByTagName('img');" +
                 "for(var i=0;i<imgs.length;i++){imgs[i].style.display='none';}" +
                 "var hrs=document.getElementsByTagName('hr');" +
