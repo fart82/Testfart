@@ -5,7 +5,7 @@
     android:orientation="vertical"
     android:background="#070B0E">
 
-    <!-- Верхняя строка: приёмник и статус -->
+    <!-- Верхняя строка: приёмник и обновление -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -47,6 +47,49 @@
         android:textColor="#F0F6FC"
         android:textSize="30sp"
         android:textStyle="bold" />
+
+    <!-- Быстрые частоты: вызывная, ретранслятор и входящая -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#070B0E"
+        android:paddingHorizontal="10dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="2dp">
+
+        <Button
+            android:id="@+id/btnFreqCall"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:backgroundTint="#121A22"
+            android:text="Вызов 145.500"
+            android:textColor="#A5D6FF"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnFreqRptr"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:backgroundTint="#121A22"
+            android:text="Ретр 145.750"
+            android:textColor="#A5D6FF"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnFreqIn"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:backgroundTint="#121A22"
+            android:text="Вход 145.100"
+            android:textColor="#A5D6FF"
+            android:textSize="11sp" />
+    </LinearLayout>
 
     <!-- Ряд модуляции -->
     <LinearLayout
@@ -109,7 +152,7 @@
         android:layout_weight="1"
         android:background="#070B0E" />
 
-    <!-- Нижняя панель перестройки (ползунок-крутилка) -->
+    <!-- Нижняя панель перестройки -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
