@@ -53,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
                     public void run() {
                         cleanUpSdrPage();
                     }
-                }, 800);
+                }, 1000);
             }
         });
 
@@ -157,10 +157,23 @@ public class MainActivity extends AppCompatActivity {
         String js = "(function(){" +
                 "document.body.style.backgroundColor='#070B0E';" +
                 "document.body.style.color='#8B949E';" +
+                "document.body.style.margin='0';" +
+                "document.body.style.padding='0';" +
                 "var imgs=document.getElementsByTagName('img');" +
                 "for(var i=0;i<imgs.length;i++){imgs[i].style.display='none';}" +
-                "var links=document.getElementsByTagName('a');" +
-                "for(var k=0;k<links.length;k++){links[k].style.display='none';}" +
+                "var hrs=document.getElementsByTagName('hr');" +
+                "for(var h=0;h<hrs.length;h++){hrs[h].style.display='none';}" +
+                "var ps=document.getElementsByTagName('p');" +
+                "for(var p=0;p<ps.length;p++){ps[p].style.display='none';}" +
+                "var blocks=document.querySelectorAll('table,tr,td,div,center');" +
+                "var keys=['r9lr','mo27rd','bandwidth:','waterfall view:','memories:','audio recording:','signal strength plot:','please log in','statistics','copyright','users simultaneously'];" +
+                "for(var b=0;b<blocks.length;b++){" +
+                "var el=blocks[b];" +
+                "if(el.tagName==='CANVAS'||el.querySelector('canvas')){continue;}" +
+                "var t=(el.innerText||'').toLowerCase();" +
+                "for(var k=0;k<keys.length;k++){" +
+                "if(t.indexOf(keys[k])!==-1){el.style.display='none';break;}" +
+                "}}" +
                 "})();";
         webSdr.evaluateJavascript(js, null);
     }
