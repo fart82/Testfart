@@ -48,6 +48,7 @@ public class MainActivity extends AppCompatActivity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 cleanUpAndZoomSdr();
+                view.postDelayed(() -> cleanUpAndZoomSdr(), 800);
             }
         });
 
@@ -136,9 +137,23 @@ public class MainActivity extends AppCompatActivity {
     private void cleanUpAndZoomSdr() {
         String js = "(function(){" +
                 "document.body.style.backgroundColor = '#070B0E';" +
+                "document.body.style.color = '#8B949E';" +
+                "document.body.style.margin = '0';" +
+                "document.body.style.padding = '0';" +
                 "var imgs = document.getElementsByTagName('img');" +
-                "for (var i = 0; i < imgs.length; i++) {" +
-                "  if (imgs[i].height > 40) { imgs[i].style.display = 'none'; }" +
+                "for (var i = 0; i < imgs.length; i++) { imgs[i].style.display = 'none'; }" +
+                "var links = document.getElementsByTagName('a');" +
+                "for (var k = 0; k < links.length; k++) { links[k].style.display = 'none'; }" +
+                "var all = document.querySelectorAll('p, hr, center, h1, h2, h3, table, tr, td, div');" +
+                "for (var m = 0; m < all.length; m++) {" +
+                "  var el = all[m];" +
+                "  var hasCanvas = el.querySelector('canvas') !== null;" +
+                "  var isCanvas = el.tagName === 'CANVAS';" +
+                "  var txt = (el.innerText || '').toLowerCase();" +
+                "  var isControlBlock = txt.indexOf('frequency:') !== -1 || txt.indexOf('bandwidth:') !== -1 || txt.indexOf('waterfall view:') !== -1 || txt.indexOf('copyright') !== -1 || txt.indexOf('statistics') !== -1 || txt.indexOf('users simultaneously') !== -1 || txt.indexOf('please log in') !== -1 || txt.indexOf('chrome audio start') !== -1;" +
+                "  if (!hasCanvas && !isCanvas && (isControlBlock || (el.tagName === 'P' || el.tagName === 'HR' || el.tagName === 'CENTER'))) {" +
+                "    el.style.display = 'none';" +
+                "  }" +
                 "}" +
                 "var zoomBtns = document.querySelectorAll('button, input[type=button], a, span');" +
                 "for (var j = 0; j < zoomBtns.length; j++) {" +
